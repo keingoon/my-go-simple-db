@@ -268,19 +268,19 @@ func TestLayout(t *testing.T) {
 		sch.AddIntField("A")
 		layout := NewLayOut(sch)
 
-		t.Run("Offset(A)は4である", func(t *testing.T) {
+		t.Run("Offset(A)は1である", func(t *testing.T) {
 			t.Parallel()
-			// 先頭4バイトはempty/inuseフラグ
-			if got := layout.Offset("A"); got != 4 {
-				t.Fatalf("Offset(A)は4であるべきだが%dだった", got)
+			// 先頭1バイトはempty/inuseフラグ
+			if got := layout.Offset("A"); got != 1 {
+				t.Fatalf("Offset(A)は1であるべきだが%dだった", got)
 			}
 		})
 
-		t.Run("SlotSizeは8である", func(t *testing.T) {
+		t.Run("SlotSizeは5である", func(t *testing.T) {
 			t.Parallel()
-			// flag(4) + int(4)
-			if got := layout.SlotSize(); got != 8 {
-				t.Fatalf("SlotSizeは8であるべきだが%dだった", got)
+			// flag(1) + int(4)
+			if got := layout.SlotSize(); got != 5 {
+				t.Fatalf("SlotSizeは5であるべきだが%dだった", got)
 			}
 		})
 	})
@@ -291,19 +291,19 @@ func TestLayout(t *testing.T) {
 		sch.AddSmallIntField("A")
 		layout := NewLayOut(sch)
 
-		t.Run("Offset(A)は4である", func(t *testing.T) {
+		t.Run("Offset(A)は1である", func(t *testing.T) {
 			t.Parallel()
-			// 先頭4バイトはempty/inuseフラグ
-			if got := layout.Offset("A"); got != 4 {
-				t.Fatalf("Offset(A)は4であるべきだが%dだった", got)
+			// 先頭1バイトはempty/inuseフラグ
+			if got := layout.Offset("A"); got != 1 {
+				t.Fatalf("Offset(A)は1であるべきだが%dだった", got)
 			}
 		})
 
-		t.Run("SlotSizeは6である", func(t *testing.T) {
+		t.Run("SlotSizeは3である", func(t *testing.T) {
 			t.Parallel()
-			// flag(4) + smallint(2)
-			if got := layout.SlotSize(); got != 6 {
-				t.Fatalf("SlotSizeは6であるべきだが%dだった", got)
+			// flag(1) + smallint(2)
+			if got := layout.SlotSize(); got != 3 {
+				t.Fatalf("SlotSizeは3であるべきだが%dだった", got)
 			}
 		})
 	})
@@ -314,19 +314,19 @@ func TestLayout(t *testing.T) {
 		sch.AddBoolField("A")
 		layout := NewLayOut(sch)
 
-		t.Run("Offset(A)は4である", func(t *testing.T) {
+		t.Run("Offset(A)は1である", func(t *testing.T) {
 			t.Parallel()
-			// 先頭4バイトはempty/inuseフラグ
-			if got := layout.Offset("A"); got != 4 {
-				t.Fatalf("Offset(A)は4であるべきだが%dだった", got)
+			// 先頭1バイトはempty/inuseフラグ
+			if got := layout.Offset("A"); got != 1 {
+				t.Fatalf("Offset(A)は1であるべきだが%dだった", got)
 			}
 		})
 
-		t.Run("SlotSizeは5である", func(t *testing.T) {
+		t.Run("SlotSizeは2である", func(t *testing.T) {
 			t.Parallel()
-			// flag(4) + bool(1)
-			if got := layout.SlotSize(); got != 5 {
-				t.Fatalf("SlotSizeは5であるべきだが%dだった", got)
+			// flag(1) + bool(1)
+			if got := layout.SlotSize(); got != 2 {
+				t.Fatalf("SlotSizeは2であるべきだが%dだった", got)
 			}
 		})
 	})
@@ -337,19 +337,19 @@ func TestLayout(t *testing.T) {
 		sch.AddDateField("A")
 		layout := NewLayOut(sch)
 
-		t.Run("Offset(A)は4である", func(t *testing.T) {
+		t.Run("Offset(A)は1である", func(t *testing.T) {
 			t.Parallel()
-			// 先頭4バイトはempty/inuseフラグ
-			if got := layout.Offset("A"); got != 4 {
-				t.Fatalf("Offset(A)は4であるべきだが%dだった", got)
+			// 先頭1バイトはempty/inuseフラグ
+			if got := layout.Offset("A"); got != 1 {
+				t.Fatalf("Offset(A)は1であるべきだが%dだった", got)
 			}
 		})
 
-		t.Run("SlotSizeは12である", func(t *testing.T) {
+		t.Run("SlotSizeは9である", func(t *testing.T) {
 			t.Parallel()
-			// flag(4) + timestamp(8)
-			if got := layout.SlotSize(); got != 12 {
-				t.Fatalf("SlotSizeは12であるべきだが%dだった", got)
+			// flag(1) + timestamp(8)
+			if got := layout.SlotSize(); got != 9 {
+				t.Fatalf("SlotSizeは9であるべきだが%dだった", got)
 			}
 		})
 	})
@@ -361,25 +361,25 @@ func TestLayout(t *testing.T) {
 		sch.AddStringField("B", 9)
 		layout := NewLayOut(sch)
 
-		t.Run("Offset(A)は4である", func(t *testing.T) {
+		t.Run("Offset(A)は1である", func(t *testing.T) {
 			t.Parallel()
-			if got := layout.Offset("A"); got != 4 {
-				t.Fatalf("Offset(A)は4であるべきだが%dだった", got)
+			if got := layout.Offset("A"); got != 1 {
+				t.Fatalf("Offset(A)は1であるべきだが%dだった", got)
 			}
 		})
 
-		t.Run("Offset(B)は8である", func(t *testing.T) {
+		t.Run("Offset(B)は5である", func(t *testing.T) {
 			t.Parallel()
-			// flag(4) + int(4)
-			if got := layout.Offset("B"); got != 8 {
-				t.Fatalf("Offset(B)は8であるべきだが%dだった", got)
+			// flag(1) + int(4)
+			if got := layout.Offset("B"); got != 5 {
+				t.Fatalf("Offset(B)は5であるべきだが%dだった", got)
 			}
 		})
 
-		t.Run("SlotSizeは21である", func(t *testing.T) {
+		t.Run("SlotSizeは18である", func(t *testing.T) {
 			t.Parallel()
-			// flag(4) + int(4) + VarBytesLen(9)=13
-			want := int32(4 + 4 + file.VarBytesLen(9))
+			// flag(1) + int(4) + VarBytesLen(9)=13
+			want := int32(1 + 4 + file.VarBytesLen(9))
 			if got := layout.SlotSize(); got != want {
 				t.Fatalf("SlotSizeは%dであるべきだが%dだった", want, got)
 			}
