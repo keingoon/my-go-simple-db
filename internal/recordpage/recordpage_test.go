@@ -376,6 +376,35 @@ func TestRecordPage(t *testing.T) {
 		}
 	})
 
+	t.Run("RecordPage: SetStrはフィールド長を超えるとエラーになり既存の値は残る", func(t *testing.T) {
+		t.Parallel()
+		ctx := context.Background()
+		_, rp := newFormattedRecordPage(t, newRpTestEnv(t))
+
+		slot, err := rp.InsertAfter(ctx, -1)
+		if err != nil {
+			t.Fatalf("InsertAfterが失敗した: %v", err)
+		}
+		const (
+			fits    = "abcdefghi"  // varchar(9)
+			tooLong = "abcdefghij" // 10 bytes
+		)
+		if err := rp.SetStr(ctx, slot, "B", fits); err != nil {
+			t.Fatalf("宣言長と同じ文字列のSetStrが失敗した: %v", err)
+		}
+		if err := rp.SetStr(ctx, slot, "B", tooLong); err == nil {
+			t.Fatal("宣言長を超えるSetStrはエラーであるべき")
+		}
+
+		got, err := rp.GetString(ctx, slot, "B")
+		if err != nil {
+			t.Fatalf("GetStringが失敗した: %v", err)
+		}
+		if got != fits {
+			t.Fatalf("超過した書き込みのあと値は%qであるべきだが%qだった", fits, got)
+		}
+	})
+
 	t.Run("RecordPage: Delete", func(t *testing.T) {
 		t.Parallel()
 

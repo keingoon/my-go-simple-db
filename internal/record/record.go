@@ -108,7 +108,7 @@ func NewLayOut(schema *Schema) *Layout {
 		offsets: offsets,
 	}
 
-	pos := int32Size
+	pos := boolSize
 	for _, field := range schema.Fields() {
 		offsets[field] = pos
 		pos += layout.lengthInBytes(field)
