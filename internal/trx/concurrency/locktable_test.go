@@ -502,4 +502,24 @@ func TestLockTable(t *testing.T) {
 			t.Fatal("upgrade起床を待ってタイムアウトした")
 		}
 	})
+
+	t.Run("LockTable: 同じshardに入る別ブロックのXLockとSLockは互いに待たない", func(t *testing.T) {
+		t.Parallel()
+		lt := NewLockTable()
+		blk1 := file.NewBlockId("tblcat.tbl", -1)
+		blk2 := file.NewBlockId("fldcat.tbl", -1)
+		if fnvHash(blk1.ToString())%uint32(shardNum) != fnvHash(blk2.ToString())%uint32(shardNum) {
+			t.Fatal("tblcat.tbl と fldcat.tbl の末尾ブロックが同じshardに入っていない")
+		}
+
+		if err := lt.XLock(context.Background(), blk1, newWaiter(writeMode, false, false)); err != nil {
+			t.Fatalf("blk1のXLockが失敗した: %v", err)
+		}
+
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		defer cancel()
+		if err := lt.SLock(ctx, blk2, newWaiter(readMode, false, false)); err != nil {
+			t.Fatalf("別ブロックのSLockが失敗した: %v", err)
+		}
+	})
 }
