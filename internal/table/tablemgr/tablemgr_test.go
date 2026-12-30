@@ -3,6 +3,7 @@ package tablemgr
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/keingoon/simpledb/internal/buffer"
@@ -307,6 +308,70 @@ func TestTableMgr(t *testing.T) {
 		slotSize := layout.SlotSize()
 		if slotSize != expected.SlotSize() {
 			t.Fatalf("SlotSizeは %d であるべきだが %d だった", expected.SlotSize(), slotSize)
+		}
+	})
+
+	t.Run("CreateTable: テーブル名が上限ちょうどの長さなら成功する", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		if err := tableMgr.CreateTable(ctx, strings.Repeat("a", maxName), schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+	})
+
+	t.Run("CreateTable: テーブル名が上限を超えるとエラーになる", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		if err := tableMgr.CreateTable(ctx, strings.Repeat("a", maxName+1), schema, tx); err == nil {
+			t.Fatalf("CreateTableはエラーを返すべき")
+		}
+	})
+
+	t.Run("CreateTable: フィールド名が上限ちょうどの長さなら成功する", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField(strings.Repeat("a", maxName))
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+	})
+
+	t.Run("CreateTable: フィールド名が上限を超えるとエラーになる", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField(strings.Repeat("a", maxName+1))
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err == nil {
+			t.Fatalf("CreateTableはエラーを返すべき")
 		}
 	})
 }
