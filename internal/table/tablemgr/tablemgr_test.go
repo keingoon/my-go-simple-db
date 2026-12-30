@@ -2,6 +2,7 @@ package tablemgr
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/keingoon/simpledb/internal/buffer"
@@ -85,6 +86,227 @@ func TestTableMgr(t *testing.T) {
 		fldType := layout.Schema().FldType("A")
 		if fldType != record.Integer {
 			t.Fatalf("フィールドの型が %d であるべきだが %d だった", record.Integer, fldType)
+		}
+	})
+
+	t.Run("GetLayout: AddIntField(\"A\") したテーブルの HasField(\"A\") は true である", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		hasField := layout.Schema().HasField("A")
+		if !hasField {
+			t.Fatalf("フィールドの型が %v であるべきだが %v だった", true, hasField)
+		}
+	})
+
+	t.Run("GetLayout: AddIntField(\"A\") と AddStringField(\"B\", 9) の Fields は [\"A\", \"B\"] である", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		schema.AddStringField("B", 9)
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		fields := layout.Schema().Fields()
+		expected := []string{"A", "B"}
+		if !slices.Equal(fields, expected) {
+			t.Fatalf("Fieldsは %v であるべきだが %v だった", expected, fields)
+		}
+	})
+
+	t.Run("GetLayout: AddStringField(\"B\", 9) の Length(\"B\") は 9 である", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddStringField("B", 9)
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		const expected int32 = 9
+		length := layout.Schema().Length("B")
+		if length != expected {
+			t.Fatalf("Lengthは %d であるべきだが %d だった", expected, length)
+		}
+	})
+
+	t.Run("GetLayout: SlotSize は作成時の Layout.SlotSize と一致する", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		schema.AddStringField("B", 9)
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		expected := record.NewLayOut(schema).SlotSize()
+		slotSize := layout.SlotSize()
+		if slotSize != expected {
+			t.Fatalf("SlotSizeは %d であるべきだが %d だった", expected, slotSize)
+		}
+	})
+
+	t.Run("GetLayout: Offset(\"A\") と Offset(\"B\") は作成時の Layout.Offset と一致する", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		schema.AddStringField("B", 9)
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		expected := record.NewLayOut(schema)
+		offsetA := layout.Offset("A")
+		if offsetA != expected.Offset("A") {
+			t.Fatalf("AのOffsetは %d であるべきだが %d だった", expected.Offset("A"), offsetA)
+		}
+		offsetB := layout.Offset("B")
+		if offsetB != expected.Offset("B") {
+			t.Fatalf("BのOffsetは %d であるべきだが %d だった", expected.Offset("B"), offsetB)
+		}
+	})
+
+	t.Run("GetLayout: smallint、bool、date の FldType は作成時の FieldType と一致する", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr := NewTableMgr(ctx, isNew, tx)
+		schema := record.NewSchema()
+		schema.AddSmallIntField("A")
+		schema.AddBoolField("B")
+		schema.AddDateField("C")
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		fldTypeA := layout.Schema().FldType("A")
+		if fldTypeA != record.SmallInt {
+			t.Fatalf("Aの型が %d であるべきだが %d だった", record.SmallInt, fldTypeA)
+		}
+		fldTypeB := layout.Schema().FldType("B")
+		if fldTypeB != record.Boolean {
+			t.Fatalf("Bの型が %d であるべきだが %d だった", record.Boolean, fldTypeB)
+		}
+		fldTypeC := layout.Schema().FldType("C")
+		if fldTypeC != record.Timestamp {
+			t.Fatalf("Cの型が %d であるべきだが %d だった", record.Timestamp, fldTypeC)
+		}
+	})
+
+	t.Run("GetLayout: Commit 後の別トランザクションでも Schema、Offset、SlotSize が一致する", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		schema := record.NewSchema()
+		schema.AddIntField("A")
+		schema.AddStringField("B", 9)
+
+		tx1 := env.newTx(t)
+		tableMgr := NewTableMgr(ctx, true, tx1)
+		if err := tableMgr.CreateTable(ctx, tblname, schema, tx1); err != nil {
+			t.Fatalf("CreateTableに失敗した: %v", err)
+		}
+		if err := tx1.Commit(ctx); err != nil {
+			t.Fatalf("Commitに失敗した: %v", err)
+		}
+
+		tx2 := env.newTx(t)
+		tableMgr = NewTableMgr(ctx, false, tx2)
+		layout, err := tableMgr.GetLayout(ctx, tblname, tx2)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+
+		expected := record.NewLayOut(schema)
+		fields := layout.Schema().Fields()
+		if !slices.Equal(fields, schema.Fields()) {
+			t.Fatalf("Fieldsは %v であるべきだが %v だった", schema.Fields(), fields)
+		}
+		for _, fldname := range schema.Fields() {
+			fldType := layout.Schema().FldType(fldname)
+			if fldType != schema.FldType(fldname) {
+				t.Fatalf("FldType(%q)は %d であるべきだが %d だった", fldname, schema.FldType(fldname), fldType)
+			}
+			length := layout.Schema().Length(fldname)
+			if length != schema.Length(fldname) {
+				t.Fatalf("Length(%q)は %d であるべきだが %d だった", fldname, schema.Length(fldname), length)
+			}
+			offset := layout.Offset(fldname)
+			if offset != expected.Offset(fldname) {
+				t.Fatalf("Offset(%q)は %d であるべきだが %d だった", fldname, expected.Offset(fldname), offset)
+			}
+		}
+		slotSize := layout.SlotSize()
+		if slotSize != expected.SlotSize() {
+			t.Fatalf("SlotSizeは %d であるべきだが %d だった", expected.SlotSize(), slotSize)
 		}
 	})
 }
