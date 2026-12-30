@@ -55,10 +55,22 @@ func NewTableMgr(ctx context.Context, isNew bool, tx *tx.TransactionMgr) (*Table
 
 func (tblMgr *TableMgr) CreateTable(ctx context.Context, tblname string, schema *record.Schema, tx *tx.TransactionMgr) error {
 	layout := record.NewLayOut(schema)
+	if err := tblMgr.insertTableSize(ctx, tx, tblname, layout); err != nil {
+		return fmt.Errorf("could not insertTableSize: %w", err)
+	}
+	if err := tblMgr.insertTableSchemaOffsets(ctx, tx, tblname, layout); err != nil {
+		return fmt.Errorf("could not insertTableSchemaOffsets: %w", err)
+	}
+	return nil
+}
+
+func (tblMgr *TableMgr) insertTableSize(ctx context.Context, tx *tx.TransactionMgr, tblname string, layout *record.Layout) error {
 	tcat, err := tablescan.NewTableScan(ctx, tx, tblTableName, tblMgr.tcatLayout)
 	if err != nil {
 		return fmt.Errorf("could not NewTableScan: %w", err)
 	}
+	defer tcat.Close(ctx)
+
 	if err := tcat.Insert(ctx); err != nil {
 		return fmt.Errorf("could not Insert: %w", err)
 	}
@@ -68,18 +80,21 @@ func (tblMgr *TableMgr) CreateTable(ctx context.Context, tblname string, schema 
 	if err := tcat.SetInt(ctx, tblSlotSizeColumnName, layout.SlotSize()); err != nil {
 		return fmt.Errorf("could not SetInt: %w", err)
 	}
+	return nil
+}
 
-	tcat.Close(ctx)
-
+func (tblMgr *TableMgr) insertTableSchemaOffsets(ctx context.Context, tx *tx.TransactionMgr, tblname string, layout *record.Layout) error {
 	fcat, err := tablescan.NewTableScan(ctx, tx, fldTableName, tblMgr.fcatLayout)
 	if err != nil {
 		return fmt.Errorf("could not NewTableScan: %w", err)
 	}
+	defer fcat.Close(ctx)
+
+	schema := layout.Schema()
 	for _, fldname := range schema.Fields() {
 		if err := fcat.Insert(ctx); err != nil {
 			return fmt.Errorf("could not Insert: %w", err)
 		}
-
 		if err := fcat.SetString(ctx, tblColumnName, tblname); err != nil {
 			return fmt.Errorf("could not SetString: %w", err)
 		}
@@ -89,15 +104,13 @@ func (tblMgr *TableMgr) CreateTable(ctx context.Context, tblname string, schema 
 		if err := fcat.SetInt(ctx, tblTypeColumnName, int32(schema.FldType(fldname))); err != nil {
 			return fmt.Errorf("could not SetInt: %w", err)
 		}
-		if err := fcat.SetInt(ctx, tblLenColumnName, int32(schema.Length(fldname))); err != nil {
+		if err := fcat.SetInt(ctx, tblLenColumnName, schema.Length(fldname)); err != nil {
 			return fmt.Errorf("could not SetInt: %w", err)
 		}
 		if err := fcat.SetInt(ctx, tblOffsetColumnName, layout.Offset(fldname)); err != nil {
 			return fmt.Errorf("could not SetInt: %w", err)
 		}
 	}
-	fcat.Close(ctx)
-
 	return nil
 }
 
