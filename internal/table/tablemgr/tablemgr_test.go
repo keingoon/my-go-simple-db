@@ -73,7 +73,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
@@ -98,7 +101,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
@@ -123,7 +129,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		schema.AddStringField("B", 9)
@@ -150,7 +159,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddStringField("B", 9)
 		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
@@ -176,7 +188,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		schema.AddStringField("B", 9)
@@ -203,7 +218,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		schema.AddStringField("B", 9)
@@ -234,7 +252,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddSmallIntField("A")
 		schema.AddBoolField("B")
@@ -271,7 +292,10 @@ func TestTableMgr(t *testing.T) {
 		schema.AddStringField("B", 9)
 
 		tx1 := env.newTx(t)
-		tableMgr := NewTableMgr(ctx, true, tx1)
+		tableMgr, err := NewTableMgr(ctx, true, tx1)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		if err := tableMgr.CreateTable(ctx, tblname, schema, tx1); err != nil {
 			t.Fatalf("CreateTableに失敗した: %v", err)
 		}
@@ -280,7 +304,10 @@ func TestTableMgr(t *testing.T) {
 		}
 
 		tx2 := env.newTx(t)
-		tableMgr = NewTableMgr(ctx, false, tx2)
+		tableMgr, err = NewTableMgr(ctx, false, tx2)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		layout, err := tableMgr.GetLayout(ctx, tblname, tx2)
 		if err != nil {
 			t.Fatalf("GetLayoutに失敗した: %v", err)
@@ -319,7 +346,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		if err := tableMgr.CreateTable(ctx, strings.Repeat("a", maxName), schema, tx); err != nil {
@@ -335,7 +365,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField("A")
 		if err := tableMgr.CreateTable(ctx, strings.Repeat("a", maxName+1), schema, tx); err == nil {
@@ -351,7 +384,10 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField(strings.Repeat("a", maxName))
 		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err != nil {
@@ -367,11 +403,88 @@ func TestTableMgr(t *testing.T) {
 		tx := env.newTx(t)
 
 		const isNew = true
-		tableMgr := NewTableMgr(ctx, isNew, tx)
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
 		schema := record.NewSchema()
 		schema.AddIntField(strings.Repeat("a", maxName+1))
 		if err := tableMgr.CreateTable(ctx, tblname, schema, tx); err == nil {
 			t.Fatalf("CreateTableはエラーを返すべき")
+		}
+	})
+
+	t.Run("NewTableMgr: isNew が true なら tblcat と fldcat 自身のフィールドを GetLayout で読める", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+		tx := env.newTx(t)
+
+		const isNew = true
+		tableMgr, err := NewTableMgr(ctx, isNew, tx)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
+		tblLayout, err := tableMgr.GetLayout(ctx, tblTableName, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		tblFields := tblLayout.Schema().Fields()
+		tblExpected := []string{tblColumnName, tblSlotSizeColumnName}
+		if !slices.Equal(tblFields, tblExpected) {
+			t.Fatalf("Fieldsは %v であるべきだが %v だった", tblExpected, tblFields)
+		}
+
+		fldLayout, err := tableMgr.GetLayout(ctx, fldTableName, tx)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		fldFields := fldLayout.Schema().Fields()
+		fldExpected := []string{tblColumnName, tblFieldColumnName, tblTypeColumnName, tblLenColumnName, tblOffsetColumnName}
+		if !slices.Equal(fldFields, fldExpected) {
+			t.Fatalf("Fieldsは %v であるべきだが %v だった", fldExpected, fldFields)
+		}
+	})
+
+	t.Run("NewTableMgr: 既存のカタログがあるとき isNew が false なら tblcat と fldcat は二重に登録されない", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := context.Background()
+		env := newTsTestEnv(t)
+
+		tx1 := env.newTx(t)
+		_, err := NewTableMgr(ctx, true, tx1)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
+		if err := tx1.Commit(ctx); err != nil {
+			t.Fatalf("Commitに失敗した: %v", err)
+		}
+
+		tx2 := env.newTx(t)
+		tableMgr, err := NewTableMgr(ctx, false, tx2)
+		if err != nil {
+			t.Fatalf("NewTableMgrに失敗した: %v", err)
+		}
+		tblLayout, err := tableMgr.GetLayout(ctx, tblTableName, tx2)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		tblFields := tblLayout.Schema().Fields()
+		tblExpected := []string{tblColumnName, tblSlotSizeColumnName}
+		if !slices.Equal(tblFields, tblExpected) {
+			t.Fatalf("Fieldsは %v であるべきだが %v だった", tblExpected, tblFields)
+		}
+
+		fldLayout, err := tableMgr.GetLayout(ctx, fldTableName, tx2)
+		if err != nil {
+			t.Fatalf("GetLayoutに失敗した: %v", err)
+		}
+		fldFields := fldLayout.Schema().Fields()
+		fldExpected := []string{tblColumnName, tblFieldColumnName, tblTypeColumnName, tblLenColumnName, tblOffsetColumnName}
+		if !slices.Equal(fldFields, fldExpected) {
+			t.Fatalf("Fieldsは %v であるべきだが %v だった", fldExpected, fldFields)
 		}
 	})
 }

@@ -26,7 +26,7 @@ type TableMgr struct {
 	fcatLayout *record.Layout
 }
 
-func NewTableMgr(ctx context.Context, isNew bool, tx *tx.TransactionMgr) *TableMgr {
+func NewTableMgr(ctx context.Context, isNew bool, tx *tx.TransactionMgr) (*TableMgr, error) {
 	tcatSchema := record.NewSchema()
 	tcatSchema.AddStringField(tblColumnName, maxName)
 	tcatSchema.AddIntField(tblSlotSizeColumnName)
@@ -40,10 +40,17 @@ func NewTableMgr(ctx context.Context, isNew bool, tx *tx.TransactionMgr) *TableM
 	fcatSchema.AddIntField(tblOffsetColumnName)
 	fcatLayout := record.NewLayOut(fcatSchema)
 
+	tblMgr := &TableMgr{tcatLayout, fcatLayout}
 	if isNew {
+		if err := tblMgr.CreateTable(ctx, tblTableName, tcatSchema, tx); err != nil {
+			return nil, fmt.Errorf("could not CreateTable: %s, %w", tblTableName, err)
+		}
+		if err := tblMgr.CreateTable(ctx, fldTableName, fcatSchema, tx); err != nil {
+			return nil, fmt.Errorf("could not CreateTable: %s, %w", fldTableName, err)
+		}
 	}
 
-	return &TableMgr{tcatLayout, fcatLayout}
+	return tblMgr, nil
 }
 
 func (tblMgr *TableMgr) CreateTable(ctx context.Context, tblname string, schema *record.Schema, tx *tx.TransactionMgr) error {
