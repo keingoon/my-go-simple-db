@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	Empty int32 = iota
-	Used
+	Empty bool = false
+	Used  bool = true
 )
 
 type RecordPage struct {
@@ -72,6 +72,10 @@ func (rp *RecordPage) SetDate(ctx context.Context, slot int32, fldname string, v
 }
 
 func (rp *RecordPage) SetStr(ctx context.Context, slot int32, fldname string, val string) error {
+	threshold := int(rp.layout.Schema().Length(fldname))
+	if len(val) > threshold {
+		return fmt.Errorf("could not setstr: length %d exceeds %d", len(val), threshold)
+	}
 	fldpos := rp.offset(slot) + rp.layout.Offset(fldname)
 	return rp.tx.SetStr(ctx, rp.blk, fldpos, val, true)
 }
@@ -83,7 +87,7 @@ func (rp *RecordPage) Delete(ctx context.Context, slot int32) error {
 func (rp *RecordPage) Format(ctx context.Context) {
 	slot := int32(0)
 	for rp.isValidSlot(slot) {
-		rp.tx.SetInt32(ctx, rp.blk, rp.offset(slot), Empty, false)
+		rp.tx.SetBool(ctx, rp.blk, rp.offset(slot), Empty, false)
 		sch := rp.layout.Schema()
 		for _, fldname := range sch.Fields() {
 			fldpos := rp.offset(slot) + rp.layout.Offset(fldname)
@@ -120,16 +124,16 @@ func (rp *RecordPage) Block() *file.BlockId {
 	return rp.blk
 }
 
-func (rp *RecordPage) setFlag(ctx context.Context, slot int32, flag int32) error {
+func (rp *RecordPage) setFlag(ctx context.Context, slot int32, flag bool) error {
 	slotpos := rp.offset(slot)
-	return rp.tx.SetInt32(ctx, rp.blk, slotpos, flag, true)
+	return rp.tx.SetBool(ctx, rp.blk, slotpos, flag, true)
 }
 
-func (rp *RecordPage) searchAfter(ctx context.Context, slot int32, flag int32) (int32, error) {
+func (rp *RecordPage) searchAfter(ctx context.Context, slot int32, flag bool) (int32, error) {
 	slot++
 	for rp.isValidSlot(slot) {
 		slotpos := rp.offset(slot)
-		slotFlag, err := rp.tx.GetInt32(ctx, rp.blk, slotpos)
+		slotFlag, err := rp.tx.GetBool(ctx, rp.blk, slotpos)
 		if err != nil {
 			return -1, fmt.Errorf("getint32 error: %w", err)
 		}
