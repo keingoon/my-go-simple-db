@@ -95,77 +95,94 @@ func (tblMgr *TableMgr) CreateTable(ctx context.Context, tblname string, schema 
 }
 
 func (tblMgr *TableMgr) GetLayout(ctx context.Context, tblname string, tx *tx.TransactionMgr) (*record.Layout, error) {
-	tcat, err := tablescan.NewTableScan(ctx, tx, tblTableName, tblMgr.tcatLayout)
+	size, err := tblMgr.getTableSize(ctx, tx, tblname)
 	if err != nil {
-		return nil, fmt.Errorf("could not NewTableScan: %w", err)
+		return nil, fmt.Errorf("could not getTableSize: %w", err)
 	}
 
-	size := int32(-1)
-	tcatHasNext, err := tcat.Next(ctx)
+	sch, offsets, err := tblMgr.getTableSchemaOffsets(ctx, tx, tblname)
 	if err != nil {
-		return nil, fmt.Errorf("could not Next: %w", err)
+		return nil, fmt.Errorf("could not getTableSchemaOffsets: %w", err)
 	}
-	for tcatHasNext {
+
+	return record.NewLayOutFromCatalog(sch, offsets, size), nil
+}
+
+func (tblMgr *TableMgr) getTableSize(ctx context.Context, tx *tx.TransactionMgr, tblname string) (int32, error) {
+	tcat, err := tablescan.NewTableScan(ctx, tx, tblTableName, tblMgr.tcatLayout)
+	if err != nil {
+		return -1, fmt.Errorf("could not NewTableScan: %w", err)
+	}
+	defer tcat.Close(ctx)
+
+	for {
+		hasNext, err := tcat.Next(ctx)
+		if err != nil {
+			return -1, fmt.Errorf("could not Next: %w", err)
+		}
+		if !hasNext {
+			break
+		}
+
 		tcatTblName, err := tcat.GetString(ctx, tblColumnName)
 		if err != nil {
-			return nil, fmt.Errorf("cound not GetString: %w", err)
+			return -1, fmt.Errorf("could not GetString: %w", err)
 		}
 
 		if tcatTblName == tblname {
-			size, err = tcat.GetInt(ctx, tblSlotSizeColumnName)
-			break
-		}
-		tcatHasNext, err = tcat.Next(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("could not Next: %w", err)
+			size, err := tcat.GetInt(ctx, tblSlotSizeColumnName)
+			if err != nil {
+				return -1, fmt.Errorf("could not GetInt: %w", err)
+			}
+			return size, nil
 		}
 	}
-	tcat.Close(ctx)
+	return -1, nil
+}
 
+func (tblMgr *TableMgr) getTableSchemaOffsets(ctx context.Context, tx *tx.TransactionMgr, tblname string) (*record.Schema, map[string]int32, error) {
 	sch := record.NewSchema()
 	offsets := make(map[string]int32)
 	fcat, err := tablescan.NewTableScan(ctx, tx, fldTableName, tblMgr.fcatLayout)
 	if err != nil {
-		return nil, fmt.Errorf("cound not NewTableScan: %w", err)
+		return nil, nil, fmt.Errorf("could not NewTableScan: %w", err)
 	}
+	defer fcat.Close(ctx)
 
-	fcatHasNext, err := fcat.Next(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("cound not HasNext: %w", err)
-	}
-	for fcatHasNext {
+	for {
+		hasNext, err := fcat.Next(ctx)
+		if err != nil {
+			return nil, nil, fmt.Errorf("could not Next: %w", err)
+		}
+		if !hasNext {
+			break
+		}
+
 		fcatTblName, err := fcat.GetString(ctx, tblColumnName)
 		if err != nil {
-			return nil, fmt.Errorf("cound not GetString: %w", err)
+			return nil, nil, fmt.Errorf("could not GetString: %w", err)
 		}
 		if fcatTblName == tblname {
 			fldname, err := fcat.GetString(ctx, tblFieldColumnName)
 			if err != nil {
-				return nil, fmt.Errorf("cound not GetString")
+				return nil, nil, fmt.Errorf("could not GetString: %w", err)
 			}
 			fldtype, err := fcat.GetInt(ctx, tblTypeColumnName)
 			if err != nil {
-				return nil, fmt.Errorf("cound not GetString")
+				return nil, nil, fmt.Errorf("could not GetInt: %w", err)
 			}
 			fldLen, err := fcat.GetInt(ctx, tblLenColumnName)
 			if err != nil {
-				return nil, fmt.Errorf("cound not GetString")
+				return nil, nil, fmt.Errorf("could not GetInt: %w", err)
 			}
 			offset, err := fcat.GetInt(ctx, tblOffsetColumnName)
 			if err != nil {
-				return nil, fmt.Errorf("cound not GetString")
+				return nil, nil, fmt.Errorf("could not GetInt: %w", err)
 			}
 
 			offsets[fldname] = offset
 			sch.AddField(fldname, record.FieldType(fldtype), fldLen)
 		}
-
-		fcatHasNext, err = fcat.Next(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("cound not HasNext: %w", err)
-		}
 	}
-	fcat.Close(ctx)
-
-	return record.NewLayOutFromCatalog(sch, offsets, size), nil
+	return sch, offsets, nil
 }
